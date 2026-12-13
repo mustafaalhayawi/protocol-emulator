@@ -9,12 +9,12 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
+An protocol emulator. For now, implementing a hard-coded UART protocol, and then implementing a CPU-style emulator starting with UART and SPI protocols implemented.
 
 ## How to test
 
-Explain how to use your project
+TBC
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+N/A for now
