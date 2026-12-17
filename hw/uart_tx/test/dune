@@ -1,0 +1,5 @@
+(library
+  (name uart_tx_test)
+  (libraries hardcaml hardcaml_waveterm uart_tx)
+  (inline_tests)
+  (preprocess (pps ppx_jane ppx_hardcaml)))
