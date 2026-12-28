@@ -18,12 +18,13 @@ project:
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
+    - "uart_tx.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "Unused"
+  ui[0]: "start"
   ui[1]: "Unused"
   ui[2]: "Unused"
   ui[3]: "Unused"
@@ -33,8 +34,8 @@ pinout:
   ui[7]: "Unused"
 
   # Outputs
-  uo[0]: "Unused"
-  uo[1]: "Unused"
+  uo[0]: "tx"
+  uo[1]: "busy"
   uo[2]: "Unused"
   uo[3]: "Unused"
   uo[4]: "Unused"
@@ -43,14 +44,7 @@ pinout:
   uo[7]: "Unused"
 
   # Bidirectional pins
-  uio[0]: "Unused"
-  uio[1]: "Unused"
-  uio[2]: "Unused"
-  uio[3]: "Unused"
-  uio[4]: "Unused"
-  uio[5]: "Unused"
-  uio[6]: "Unused"
-  uio[7]: "Unused"
+  uio[7:0]: "data in"
 
 # Do not change!
 yaml_version: 6
