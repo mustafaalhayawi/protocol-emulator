@@ -44,7 +44,14 @@ pinout:
   uo[7]: "Unused"
 
   # Bidirectional pins
-  uio[7:0]: "data in"
+  uio[0]: "data bit 0"
+  uio[1]: "data bit 1"
+  uio[2]: "data bit 2"
+  uio[3]: "data bit 3"
+  uio[4]: "data bit 4"
+  uio[5]: "data bit 5"
+  uio[6]: "data bit 6"
+  uio[7]: "data bit 7"
 
 # Do not change!
 yaml_version: 6
