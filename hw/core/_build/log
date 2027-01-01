@@ -1,4 +1,4 @@
-# dune build
+# dune runtest
 # OCAMLPARAM: unset
 # Shared cache: disabled
 # Shared cache location: /home/musta/.cache/dune/db
@@ -20,4 +20,4 @@
 #        }
 #  ; instrument_with = []
 #  }
-$ /usr/bin/ocamlc.opt -config > /tmp/dune_763c4c_output
+$ /usr/bin/ocamlc.opt -config > /tmp/dune_287527_output

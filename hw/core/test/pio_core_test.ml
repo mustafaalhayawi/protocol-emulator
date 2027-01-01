@@ -17,22 +17,24 @@ let%expect_test "pio core waveform" =
     inputs.run := Bits.gnd;
     inputs.write_enable := Bits.vdd;
 
-    for i = 0 to 63 do
+    for i = 0 to 31 do
         inputs.write_data :=
             (match i with
-            | 1 -> Bits.of_int ~width:16 0xE600   (* delay 3 *)
-            | 3 -> Bits.of_int ~width:16 0x0001   (* jmp 1 *)
-            | _ -> Bits.of_int ~width:16 0xE000); (* no delay *)
-        inputs.write_addr := Bits.of_int ~width:6 i;
+            | 0 -> Bits.of_int ~width:16 0x83A0   (* pull block *)
+            | 1 -> Bits.of_int ~width:16 0b0110000000000001   (* out pins, 1 *)
+            | 2 -> Bits.of_int ~width:16 0b0110000000000001   (* out pins, 1 *)
+            | _ -> Bits.of_int ~width:16 0x0003); (* no delay *)
+        inputs.write_addr := Bits.of_int ~width:5 i;
         Cyclesim.cycle sim;
     done;
 
     inputs.write_enable := Bits.gnd;
     inputs.run := Bits.vdd;
 
-    for _ = 1 to 20 do
-        Cyclesim.cycle sim
-    done;
+    for _ = 1 to 5 do Cyclesim.cycle sim done;
+    inputs.tx_data := Bits.of_int ~width:32 0x55;
+    inputs.tx_valid := Bits.vdd;
+    for _ = 1 to 10 do Cyclesim.cycle sim done;
 
-    Waveform.print ~start_cycle:60 ~display_width:200 ~display_height:30 ~wave_width:1 waves;
+    Waveform.print ~start_cycle:30 ~display_width:200 ~display_height:45 ~wave_width:4 waves;
 
