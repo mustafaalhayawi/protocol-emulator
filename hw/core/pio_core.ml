@@ -9,8 +9,11 @@ module I = struct
         write_enable : 'a;
         write_addr : 'a; [@bits 5]
         write_data : 'a; [@bits 16]
-        tx_data: 'a; [@bits 32]
-        tx_valid: 'a;
+        tx_data : 'a; [@bits 32]
+        tx_valid : 'a;
+        div : 'a; [@bits 16]
+        wrap_top : 'a; [@bits 5]
+        wrap_bottom : 'a; [@bits 5]
     } [@@deriving sexp_of, hardcaml]
 end
 
@@ -28,7 +31,7 @@ end
 
 let create (inputs : Signal.t I.t) =
     let open Signal in
-    let { I.clock; clear; run; write_enable; write_addr; write_data; tx_data; tx_valid } = inputs in
+    let { I.clock; clear; run; write_enable; write_addr; write_data; tx_data; tx_valid; div; wrap_top; wrap_bottom } = inputs in
     let spec = Reg_spec.create ~clock () in
     let pc_spec = Reg_spec.create ~clock ~clear () in
 
@@ -66,7 +69,15 @@ let create (inputs : Signal.t I.t) =
 
     let stall = is_pull &: ~:tx_valid in
 
-    let count = reg_fb pc_spec ~enable:run ~width:3 ~f:(fun d ->
+    let divider_count = reg_fb pc_spec ~enable:run ~width:16 ~f:(fun d ->
+        mux2 (d ==: (div -:. 1))
+            (zero 16)
+            (d +:. 1)
+    ) in
+
+    let tick = divider_count ==:. 0 in
+
+    let count = reg_fb pc_spec ~enable:(run &: tick) ~width:3 ~f:(fun d ->
         mux2 (d ==:. 0)
             (mux2 stall
                 (zero 3)
@@ -75,7 +86,7 @@ let create (inputs : Signal.t I.t) =
         )
     in
 
-    let execute = run &: (count ==:. 0) in
+    let execute = run &: tick &: (count ==:. 0) in
     let complete = execute &: ~:stall in
 
     let tx_ack = execute &: is_pull &: tx_valid in
@@ -91,7 +102,9 @@ let create (inputs : Signal.t I.t) =
 
         mux2 take_jump
             data
-            (d +:. 1)
+            (mux2 (d ==: wrap_top)
+                wrap_bottom
+                (d +:. 1))
     );
 
     let osr = reg_fb pc_spec ~enable:(execute &: ((is_pull &: tx_valid) |: is_out)) ~width:32 ~f:(fun d ->
